@@ -1,0 +1,6 @@
+bin/
+obj/
+*.user
+.vs/
+# Never commit game or Unity Mod Manager assemblies
+*.dll

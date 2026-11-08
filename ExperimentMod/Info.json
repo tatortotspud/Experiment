@@ -1,0 +1,8 @@
+{
+  "Id": "ExperimentMod",
+  "DisplayName": "Experiment Mod",
+  "Author": "tatortotspud",
+  "Version": "0.1.0",
+  "AssemblyName": "ExperimentMod.dll",
+  "EntryMethod": "ExperimentMod.Main.Load"
+}
