@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Built by build.sh with -p:DvInstallDir="<Derail Valley folder>". Everything in DVAutoPilot/ is compiled;
+       the files outside Game/ are also compiled by the tests (tests/run.sh) without the game. -->
+  <PropertyGroup>
+    <AssemblyName>DVAutoPilot</AssemblyName>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <DefineConstants>$(DefineConstants);GAME</DefineConstants>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <DvManaged>$(DvInstallDir)/DerailValley_Data/Managed</DvManaged>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs;Game/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="$(DvManaged)/*.dll" Exclude="$(DvManaged)/mscorlib.dll;$(DvManaged)/System*.dll;$(DvManaged)/netstandard.dll;$(DvManaged)/Mono*.dll;$(DvManaged)/Microsoft*.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="$(DvManaged)/UnityModManager/UnityModManager.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System" /><Reference Include="System.Core" />
+  </ItemGroup>
+</Project>
