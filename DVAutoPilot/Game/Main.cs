@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 using UnityModManagerNet;
 
@@ -11,7 +12,7 @@ namespace DVAutoPilot
         private static GameWorld world;
         private static Driver driver;
         private static string note;
-        private static float noteUntil;
+        private static float noteUntil, lookTimer;
 
         public static bool Load(UnityModManager.ModEntry entry)
         {
@@ -30,7 +31,11 @@ namespace DVAutoPilot
             {
                 if (world == null)
                 {
-                    if (RailTrackRegistryBase.RailTracks == null || PlayerManager.PlayerTransform == null) return;
+                    // The tracks aren't there until the world has loaded: look every 2 s, quietly.
+                    if ((lookTimer -= dt) > 0) return;
+                    lookTimer = 2f;
+                    if (PlayerManager.PlayerTransform == null) return;
+                    try { if (!RailTrackRegistryBase.RailTracks.Any()) return; } catch { return; }
                     world = GameWorld.Build();
                     Mod.Game = world;
                     if (world == null) return;

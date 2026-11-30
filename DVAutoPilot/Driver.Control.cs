@@ -14,16 +14,17 @@ namespace DVAutoPilot
         // ---------- changing direction ----------
         private static readonly Dictionary<string, int> lastDir = new Dictionary<string, int>();
         private bool reversePending;
-        private double stillFor, powerAfter;
+        private double stillFor, powerAfter, waitLog;
 
         public const float PowerOffAfterReverse = 1f;
+        public const double Still = 0.15; // m/s: the game's reading jitters a little even when standing
 
         // Must the train stop and stand before the reverser goes to `dir`? It was last set the other way, or
         // the train is still rolling the other way (or rolling at all, the first time).
         public static bool NeedsStop(int last, int dir, double forwardSpeed)
         {
             if (last != 0 && last != dir) return true;
-            if (Math.Abs(forwardSpeed) > 0.05 && Math.Sign(forwardSpeed) != Math.Sign(dir)) return true;
+            if (Math.Abs(forwardSpeed) > Still && Math.Sign(forwardSpeed) != Math.Sign(dir)) return true;
             return last == 0 && Math.Abs(forwardSpeed) > 0.3;
         }
 
@@ -40,7 +41,8 @@ namespace DVAutoPilot
         private void WaitToReverse(double dt)
         {
             double v = g.Speed(loco);
-            stillFor = Math.Abs(v) < 0.05 ? stillFor + dt : 0;
+            stillFor = Math.Abs(v) < Still ? stillFor + dt : 0;
+            if ((waitLog += dt) > 10) { waitLog = 0; Mod.Log($"{label}: still waiting to change direction ({Math.Abs(v) * 3.6:0.0} km/h)."); }
             Drive(-Math.Abs(v), 0, dt); // power off, brakes on
             Status = $"{label}: stopping fully before changing direction (still for {stillFor:0} of {Mod.Settings.ReverseStandSeconds:0} s)";
             if (stillFor < Mod.Settings.ReverseStandSeconds) return;
@@ -56,7 +58,7 @@ namespace DVAutoPilot
             Settings S = Mod.Settings;
             float ceiling = Protection(v, dt);
             if (g.Now < powerAfter) ceiling = 0;
-            standing = Math.Abs(v) < 0.1 ? standing + dt : 0;
+            standing = Math.Abs(v) < Still ? standing + dt : 0;
             double err = target - v;
             float wantBrake, wantInd = 0;
             bool hard = false;

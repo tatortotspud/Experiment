@@ -164,7 +164,10 @@ public class SimGame : IGame
     public List<Car> Consist(Car c) => Of(c).Cars.Select(x => x.Car).ToList();
     public BogiePos FrontBogie(Car c) => new BogiePos(sim[c].Front.T, sim[c].Front.Span);
     public BogiePos RearBogie(Car c) => new BogiePos(sim[c].Rear.T, sim[c].Rear.Span);
-    public double Speed(Car c) { Train k = Of(c); return k.V * k.Sign[k.Cars.IndexOf(sim[c])]; }
+    // Like the game, the reading jitters a little even when standing.
+    public double Noise = 0.08;
+    private readonly Random rnd = new Random(1);
+    public double Speed(Car c) { Train k = Of(c); double v = k.V * k.Sign[k.Cars.IndexOf(sim[c])]; return Math.Abs(v) < 0.2 ? v + (rnd.NextDouble() * 2 - 1) * Noise : v; }
     public bool Derailed(Car c) => sim[c].Derailed;
     public Car CoupledTo(Car c, bool front)
     {

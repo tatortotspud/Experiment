@@ -186,7 +186,7 @@ namespace DVAutoPilot
             TrackEnd(ahead, into);
 
             Target = TargetSpeed(into, ahead, v);
-            if (Remaining < 0.8 && Math.Abs(v) < 0.15)
+            if (Remaining < 0.8 && Math.Abs(v) < Still)
             {
                 Drive(v, 0, dt);
                 return ArriveLeg();
